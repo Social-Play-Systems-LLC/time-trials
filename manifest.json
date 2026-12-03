@@ -1,0 +1,10 @@
+{
+    "name": "Time Trials",
+    "version": "1.0.3",
+    "supported": "3.2.1",
+    "type": "skill",
+    "themes": false,
+    "buttonColor": "#26C6DA #0B1D3A",
+    "permissions": [],
+    "phrases": ["time trials", "play time trials"]
+}
