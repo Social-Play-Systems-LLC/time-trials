@@ -92,8 +92,10 @@ module.exports = function createTimeTrialsSkill(env) {
 
         noteBest() {
             if (this.run.cleared > this.bestCleared) this.bestCleared = this.run.cleared;
-            if (this.run.cleared === Game.ROUNDS) {
-                var elapsed = Game.TIME_MS - this.remaining;
+            if (this.run.cleared === Game.ROUNDS && this.startedAt) {
+                var elapsed = Date.now() - this.startedAt;
+                if (elapsed < 0) elapsed = 0;
+                if (elapsed > Game.TIME_MS) elapsed = Game.TIME_MS;
                 if (!this.bestTimeMs || elapsed < this.bestTimeMs) this.bestTimeMs = elapsed;
             }
             this.persist();
