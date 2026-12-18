@@ -4,6 +4,7 @@
  */
 var timers = require('timers');
 var Game = require('./game');
+var drawThanks = require('./thanks');
 
 module.exports = function createTimeTrialsSkill(env) {
     var BeSkill = env.BeSkill;
@@ -17,6 +18,8 @@ module.exports = function createTimeTrialsSkill(env) {
             this.generation = 0;
             this.closing = null;
             this.leaving = false;
+            this.thanks = false;
+            this.thanksTimer = null;
             this.unlisten = [];
             this.tickTimer = null;
             this.run = null;
@@ -61,6 +64,21 @@ module.exports = function createTimeTrialsSkill(env) {
 
         timeText() {
             return (Math.max(0, this.remaining) / 1000).toFixed(1);
+        }
+
+        setPos(id, x, y) {
+            if (!this.view) return;
+            var c = this.view.getComponentById(id);
+            if (!c) return;
+            if (typeof c.setTargetPosition === 'function') {
+                c.setTargetPosition(x, y, true);
+                return;
+            }
+            if (c.targetPosition) {
+                c.targetPosition.x = x;
+                c.targetPosition.y = y;
+            }
+            if (typeof c.applyPosition === 'function') c.applyPosition();
         }
 
         setLabel(id, text) {
@@ -167,6 +185,7 @@ module.exports = function createTimeTrialsSkill(env) {
                 return;
             }
             this.leaving = false;
+            this.thanks = false;
             this.loadBests();
             this.newRun();
             var self = this;
@@ -216,7 +235,14 @@ module.exports = function createTimeTrialsSkill(env) {
                 componentConfigs: [
                     label('status', '', 640, 48, 32, '#80DEEA', 1200),
                     label('directive', '', 640, 150, 54, '#FFFFFF', 1100),
-                    label('message', 'Tap the right character to start the clock.', 640, 560, 30, '#A5D6A7', 1100)
+                    label('message', 'Tap the right character to start the clock.', 640, 560, 30, '#A5D6A7', 1100),
+                    label('logo1', '', 286, 900, 34, '#FFFFFF', 400),
+                    label('logo2', '', 286, 900, 34, '#FFFFFF', 400),
+                    label('thanksTitle', '', 900, 900, 34, '#FFFFFF', 520),
+                    label('thanksBody', '', 900, 900, 24, '#E8F1FA', 520),
+                    label('thanksUrl', '', 900, 900, 26, '#7FD4FF', 520),
+                    label('thanksCopy', '', 620, 900, 20, '#C5D0DC', 760),
+                    label('thanksHint', '', 1070, 900, 18, '#FFE082', 260)
                 ].concat(choices, [
                     button('again', 70, 610, 280, 76, function () {
                         self.newRun();
@@ -224,7 +250,7 @@ module.exports = function createTimeTrialsSkill(env) {
                         self.refreshLabels();
                     }),
                     label('againLabel', 'Again', 210, 648, 34, '#FFFFFF', 260),
-                    button('exit', 930, 610, 280, 76, function () { self.leave(); }),
+                    button('exit', 930, 610, 280, 76, function () { self.showThanks(); }),
                     label('exitLabel', 'Exit', 1070, 648, 34, '#FFFFFF', 260)
                 ])
             });
@@ -275,7 +301,64 @@ module.exports = function createTimeTrialsSkill(env) {
             });
         }
 
+        showThanks() {
+            if (this.thanks) {
+                this.leave();
+                return;
+            }
+            if (!this.view || this.leaving || this.closing) return;
+            this.thanks = true;
+            this.clockOn = false;
+            this.paintThanks();
+            this.fillThanks();
+            this.say('Thank you for playing.');
+            var self = this;
+            this.thanksTimer = timers.setTimeout(function () { self.leave(); }, 20000);
+        }
+
+        paintThanks() {
+            var PIXI = global.PIXI;
+            if (!PIXI || !this.view || !this.view.stage || this.thanksLayer) return;
+            var layer = new PIXI.Graphics();
+            drawThanks(layer);
+            layer.interactive = true;
+            if (PIXI.Rectangle) layer.hitArea = new PIXI.Rectangle(0, 0, 1280, 720);
+            this.view.stage.addChild(layer);
+            this.thanksLayer = layer;
+        }
+
+        fillThanks() {
+            var hide = ['status', 'directive', 'message', 'againLabel'];
+            var i;
+            for (i = 0; i < hide.length; i++) this.setLabel(hide[i], '');
+            for (i = 0; i < 5; i++) {
+                this.setLabel('choice' + i + 'Label', '');
+                this.setPos('choice' + i, 70 + i * 240, 900);
+                this.setPos('choice' + i + 'Label', 70 + i * 240, 900);
+            }
+            this.setPos('again', 70, 900);
+            this.setPos('againLabel', 210, 900);
+            this.setLabel('logo1', 'SOCIAL PLAY');
+            this.setLabel('logo2', 'SYSTEMS');
+            this.setLabel('thanksTitle', 'Thank you for playing!');
+            this.setLabel('thanksBody', 'See more of our games at');
+            this.setLabel('thanksUrl', 'SocialPlaySystems.com');
+            this.setLabel('thanksCopy', '(c) 2026 Social Play Systems, LLC. All rights reserved.');
+            this.setLabel('thanksHint', 'Tap Exit to leave');
+            this.setPos('logo1', 286, 196);
+            this.setPos('logo2', 286, 242);
+            this.setPos('thanksTitle', 900, 118);
+            this.setPos('thanksBody', 900, 168);
+            this.setPos('thanksUrl', 900, 500);
+            this.setPos('thanksCopy', 620, 568);
+            this.setPos('thanksHint', 1070, 590);
+        }
+
         leave() {
+            if (this.thanksTimer) {
+                timers.clearTimeout(this.thanksTimer);
+                this.thanksTimer = null;
+            }
             if (!this.view || this.leaving || this.closing) return;
             this.leaving = true;
             this.ready = false;
