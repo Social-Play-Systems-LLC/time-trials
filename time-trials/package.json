@@ -1,6 +1,6 @@
 {
   "name": "@be/time-trials",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Time Trials: tap the vowel, consonant, or number. Ten rounds, one 15 second clock.",
   "main": "index.js",
   "config": { "standalone": true },

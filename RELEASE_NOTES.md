@@ -1,4 +1,15 @@
-# Time Trials 1.0.5
+# Time Trials 1.0.6
+
+Time Trials is a Jibo skill by Social Play Systems, LLC.
+
+## 5x1 (BEam 3.2.1 or newer)
+
+Install `time-trials.zip` from this release.
+
+- The Exit thank-you screen now stays up. The choice tiles move off the face, and a second Exit leaves.
+- Requires BEam 3.2.1, the version this skill was tested on.
+
+## 1.0.5
 
 Time Trials is the Jibo version of the CrossQuest Adventures minigame by Social Play Systems, LLC.
 
