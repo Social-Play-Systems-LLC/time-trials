@@ -1,0 +1,22 @@
+{
+  "appId": "app-3688606a-f727-4901-9373-8f05f034a600",
+  "name": "@local/time-trials-e8dd31a2-f7ac-496c-b6d8-b674b2c3147c",
+  "version": "1.0.7",
+  "minFirmware": "13.7.1",
+  "hostAbi": 1,
+  "entry": "entry.js",
+  "permissions": [
+    "display",
+    "speech"
+  ],
+  "optionalPermissions": [],
+  "launchNames": [],
+  "skills": [
+    "@local/time-trials-e8dd31a2-f7ac-496c-b6d8-b674b2c3147c"
+  ],
+  "plugins": [],
+  "menuEntries": [
+    "Time Trials"
+  ],
+  "incomingPorts": []
+}
