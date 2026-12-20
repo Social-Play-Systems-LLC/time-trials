@@ -1,4 +1,15 @@
-# Time Trials 1.0.6
+# Time Trials 1.0.7
+
+Time Trials is a Jibo skill by Social Play Systems, LLC.
+
+## 5x1 (BEam 3.2.1 or newer)
+
+Install `time-trials.zip` from this release.
+
+- The Exit screen keeps the Social Play Systems name, the thank-you lines, and the web address on top of the mark and the code.
+- Requires BEam 3.2.1, the version this skill was tested on.
+
+## 1.0.6
 
 Time Trials is a Jibo skill by Social Play Systems, LLC.
 
